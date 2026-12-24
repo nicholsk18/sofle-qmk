@@ -12,7 +12,6 @@
  * this file only scans the keys on the half it is running on.
  */
 #include "quantum.h"
-#include "split_util.h"
 
 #define ROWS_PER_HAND (MATRIX_ROWS / 2)
 
@@ -22,9 +21,9 @@ static const pin_t col_pins[MATRIX_COLS]   = MATRIX_COL_PINS;
 /* Which half has reversed diodes. Set in config.h. */
 static bool this_half_reversed(void) {
 #if defined(REVERSED_DIODES_LEFT)
-    return isLeftHand;
+    return is_keyboard_left();
 #elif defined(REVERSED_DIODES_RIGHT)
-    return !isLeftHand;
+    return !is_keyboard_left();
 #else
     return false;
 #endif
