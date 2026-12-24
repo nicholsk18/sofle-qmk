@@ -5,4 +5,4 @@
 
 // The right half's diodes are soldered backwards, so that half is scanned
 // ROW2COL instead of the normal COL2ROW (see matrix.c)
-#define REVERSED_DIODES_RIGHT
+#define REVERSED_DIODES_LEFT
