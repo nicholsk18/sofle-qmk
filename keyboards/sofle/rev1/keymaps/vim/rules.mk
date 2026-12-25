@@ -12,5 +12,5 @@ CONSOLE_ENABLE = no
 LTO_ENABLE = yes
 
 # Our own key scanning (matrix.c): each half scans in its own diode direction
-# CUSTOM_MATRIX = lite
-# SRC += matrix.c
+CUSTOM_MATRIX = lite
+SRC += matrix.c
