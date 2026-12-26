@@ -50,11 +50,38 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 };
 
 #ifdef OLED_ENABLE
+/* Right screen (wide, 21 chars x 4 lines): what the current layer does. */
+static void render_hints(void) {
+    bool caps = host_keyboard_led_state().caps_lock;
+    switch (get_highest_layer(layer_state)) {
+        case LOWER:
+            oled_write_ln_P(PSTR("LOWER"), false);
+            oled_write_ln_P(PSTR("Top row: F1-F12"), false);
+            oled_write_ln_P(PSTR("! @ # $ % ^ & * ( )"), false);
+            oled_write_ln_P(PSTR("= - + {} [] _ : \\ |"), false);
+            break;
+        case RAISE:
+            oled_write_ln_P(PSTR("RAISE"), false);
+            oled_write_ln_P(PSTR("HJKL arrows  G Caps"), false);
+            oled_write_ln_P(PSTR("ZXCV undo/cut/cp/pst"), false);
+            oled_write_ln_P(PSTR("Top-left = Reset"), false);
+            break;
+        default:
+            oled_write_P(PSTR("BASE"), false);
+            oled_write_ln_P(caps ? PSTR("       CAPS ON") : PSTR(""), caps);
+            oled_write_ln_P(PSTR("Lower: F-keys, sym"), false);
+            oled_write_ln_P(PSTR("Raise: arrows, nav"), false);
+            oled_write_ln_P(PSTR("Caps: Raise + G"), false);
+            break;
+    }
+}
+
 /* Left screen: our own status, matching our layer names.
- * Right screen: returning true lets sofle.c draw its logo. */
+ * Right screen: layer hints (render_hints above). */
 bool oled_task_user(void) {
     if (!is_keyboard_master()) {
-        return true;
+        render_hints();
+        return false;
     }
     oled_write_ln_P(PSTR("LAYER"), false);
     switch (get_highest_layer(layer_state)) {
