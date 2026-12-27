@@ -11,14 +11,16 @@ enum layers {
 // XXXXXXX = blank, does nothing
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    /* BASE: plain QWERTY, Esc where Caps Lock usually is.
-     * Top-right = Delete (- lives on LOWER). Left inner thumb = Space, right inner thumb = Enter. */
+    /* BASE: plain QWERTY letters. Esc where Caps Lock usually is, Ctrl in the bottom-left corner.
+     * Left thumbs (outside in):  Alt, Cmd, Lower, Shift, Space
+     * Right thumbs (inside out): Enter, Backspace, Raise, Ctrl, Alt
+     * Knob clicks: left = Mission Control (Ctrl+Up), right = play/pause. */
     [BASE] = LAYOUT(
-        KC_GRV,  KC_1, KC_2, KC_3, KC_4, KC_5,                        KC_6, KC_7, KC_8,    KC_9,   KC_0,    KC_DEL,
-        KC_TAB,  KC_Q, KC_W, KC_E, KC_R, KC_T,                        KC_Y, KC_U, KC_I,    KC_O,   KC_P,    KC_BSPC,
-        KC_ESC,  KC_A, KC_S, KC_D, KC_F, KC_G,                        KC_H, KC_J, KC_K,    KC_L,   KC_SCLN, KC_QUOT,
-        KC_LSFT, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_MUTE,      KC_MPLY, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_RSFT,
-                 KC_LCTL, KC_LALT, KC_LGUI, MO(LOWER), KC_SPC,    KC_ENT, MO(RAISE), KC_RGUI, KC_RALT, KC_EQL
+        KC_GRV,  KC_1, KC_2, KC_3, KC_4, KC_5,                          KC_6, KC_7, KC_8,    KC_9,   KC_0,    KC_DEL,
+        KC_TAB,  KC_Q, KC_W, KC_E, KC_R, KC_T,                          KC_Y, KC_U, KC_I,    KC_O,   KC_P,    KC_BSLS,
+        KC_ESC,  KC_A, KC_S, KC_D, KC_F, KC_G,                          KC_H, KC_J, KC_K,    KC_L,   KC_SCLN, KC_QUOT,
+        KC_LCTL, KC_Z, KC_X, KC_C, KC_V, KC_B, C(KC_UP),       KC_MPLY, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_RSFT,
+                 KC_LALT, KC_LGUI, MO(LOWER), KC_LSFT, KC_SPC,    KC_ENT, KC_BSPC, MO(RAISE), KC_RCTL, KC_RALT
     ),
 
     /* LOWER (hold left thumb): F-keys on top, symbols for coding. - is bottom row, 3rd from left. */
@@ -42,37 +44,94 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 /* Knob turns. Index 0 = left knob, 1 = right knob.
  * ENCODER_CCW_CW(counter-clockwise, clockwise). One line per layer.
- * Left = volume (click = mute), right = prev/next track (click = play/pause). */
+ * Left = switch macOS desktops (Ctrl+Left/Right), click = Mission Control.
+ * Right = volume, click = play/pause. */
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [BASE]  = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(KC_MPRV, KC_MNXT) },
+    [BASE]  = { ENCODER_CCW_CW(C(KC_LEFT), C(KC_RGHT)), ENCODER_CCW_CW(KC_VOLD, KC_VOLU) },
     [LOWER] = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [RAISE] = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
 };
 
 #ifdef OLED_ENABLE
-/* Right screen (wide, 21 chars x 4 lines): what the current layer does. */
+/* Right screen: turned upright like the left one (32 px wide, 5 characters per line).
+ * A big layer letter at the top, then the most useful keys on that layer. */
+static const uint8_t big_glyphs[3][7] = {
+    // 5x7 bitmaps, one byte per row, bit 4 = leftmost pixel
+    {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E}, // B
+    {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F}, // L
+    {0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11}, // R
+};
+
+static void draw_big_letter(uint8_t glyph) {
+    // Each font pixel becomes a 4x4 block: 20 x 28 px, centred in the 32 px width
+    for (uint8_t row = 0; row < 7; row++) {
+        for (uint8_t col = 0; col < 5; col++) {
+            bool on = big_glyphs[glyph][row] & (0x10 >> col);
+            for (uint8_t dy = 0; dy < 4; dy++) {
+                for (uint8_t dx = 0; dx < 4; dx++) {
+                    oled_write_pixel(6 + col * 4 + dx, 2 + row * 4 + dy, on);
+                }
+            }
+        }
+    }
+}
+
 static void render_hints(void) {
-    bool caps = host_keyboard_led_state().caps_lock;
+    // Text starts below the big letter (4 text rows = 32 px)
+    oled_set_cursor(0, 4);
     switch (get_highest_layer(layer_state)) {
         case LOWER:
-            oled_write_ln_P(PSTR("LOWER"), false);
-            oled_write_ln_P(PSTR("Top row: F1-F12"), false);
-            oled_write_ln_P(PSTR("! @ # $ % ^ & * ( )"), false);
-            oled_write_ln_P(PSTR("= - + {} [] _ : \\ |"), false);
+            draw_big_letter(1);
+            oled_write_ln_P(PSTR("Top:"), false);
+            oled_write_ln_P(PSTR("F1-12"), false);
+            oled_write_ln_P(PSTR(""), false);
+            oled_write_ln_P(PSTR("Row 3"), false);
+            oled_write_ln_P(PSTR("!@#$%"), false);
+            oled_write_ln_P(PSTR("^&*()"), false);
+            oled_write_ln_P(PSTR(""), false);
+            oled_write_ln_P(PSTR("Row 4"), false);
+            oled_write_ln_P(PSTR("=-+{}"), false);
+            oled_write_ln_P(PSTR("[]_:\\"), false);
+            oled_write_ln_P(PSTR(""), false);
             break;
         case RAISE:
-            oled_write_ln_P(PSTR("RAISE"), false);
-            oled_write_ln_P(PSTR("HJKL arrows  G Caps"), false);
-            oled_write_ln_P(PSTR("ZXCV undo/cut/cp/pst"), false);
-            oled_write_ln_P(PSTR("Top-left = Reset"), false);
+            draw_big_letter(2);
+            oled_write_ln_P(PSTR("HJKL"), false);
+            oled_write_ln_P(PSTR("arrow"), false);
+            oled_write_ln_P(PSTR(""), false);
+            oled_write_ln_P(PSTR("ZXCV"), false);
+            oled_write_ln_P(PSTR("undo"), false);
+            oled_write_ln_P(PSTR("cut"), false);
+            oled_write_ln_P(PSTR("copy"), false);
+            oled_write_ln_P(PSTR("paste"), false);
+            oled_write_ln_P(PSTR(""), false);
+            oled_write_ln_P(PSTR("G Cap"), false);
+            oled_write_ln_P(PSTR("TL=Rs"), false);
             break;
         default:
-            oled_write_P(PSTR("BASE"), false);
-            oled_write_ln_P(caps ? PSTR("       CAPS ON") : PSTR(""), caps);
-            oled_write_ln_P(PSTR("Lower: F-keys, sym"), false);
-            oled_write_ln_P(PSTR("Raise: arrows, nav"), false);
-            oled_write_ln_P(PSTR("Caps: Raise + G"), false);
+            draw_big_letter(0);
+            oled_write_ln_P(PSTR("Cmd+"), false);
+            oled_write_ln_P(PSTR("C/V"), false);
+            oled_write_ln_P(PSTR(""), false);
+            oled_write_ln_P(PSTR("Lower"), false);
+            oled_write_ln_P(PSTR(" sym"), false);
+            oled_write_ln_P(PSTR("Raise"), false);
+            oled_write_ln_P(PSTR(" nav"), false);
+            oled_write_ln_P(PSTR(""), false);
+            oled_write_ln_P(PSTR("Caps"), false);
+            oled_write_ln_P(PSTR(" R+G"), false);
+            oled_write_ln_P(PSTR(""), false);
             break;
+    }
+    oled_set_cursor(0, 15);
+    bool caps = host_keyboard_led_state().caps_lock;
+    oled_write_P(caps ? PSTR("CAPS ") : PSTR("     "), caps);
+}
+
+void keyboard_post_init_user(void) {
+    // sofle.c only turns the left screen upright; turn the right one too
+    if (!is_keyboard_master()) {
+        oled_init(OLED_ROTATION_270);
     }
 }
 
