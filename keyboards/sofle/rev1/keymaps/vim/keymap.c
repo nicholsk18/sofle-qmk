@@ -32,12 +32,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                           _______, _______, _______, _______, _______,    _______, _______, _______, _______, _______
     ),
 
-    /* RAISE (hold right thumb): arrows on HJKL, navigation, media, Mac edit keys */
+    /* RAISE (hold right thumb): arrows on HJKL, navigation, media, Mac edit keys. N = next song, P = previous song. */
     [RAISE] = LAYOUT(
         QK_BOOT, _______,    _______,    _______,    _______,    _______,                       KC_MPRV, KC_MPLY, KC_MNXT, KC_VOLD, KC_VOLU, KC_MUTE,
-        _______, _______,    _______,    _______,    _______,    _______,                       KC_HOME, KC_PGDN, KC_PGUP, KC_END,  XXXXXXX, KC_BSPC,
+        _______, _______,    _______,    _______,    _______,    _______,                       KC_HOME, KC_PGDN, KC_PGUP, KC_END,  KC_MPRV, KC_BSPC,
         _______, _______,    _______,    _______,    _______,    KC_CAPS,                       KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX, KC_DEL,
-        _______, LGUI(KC_Z), LGUI(KC_X), LGUI(KC_C), LGUI(KC_V), LSG(KC_Z), _______,   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+        _______, LGUI(KC_Z), LGUI(KC_X), LGUI(KC_C), LGUI(KC_V), LSG(KC_Z), _______,   _______, KC_MNXT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                              _______,    _______,    _______,    _______,    _______,   _______, _______, _______, _______, _______
     ),
 };
