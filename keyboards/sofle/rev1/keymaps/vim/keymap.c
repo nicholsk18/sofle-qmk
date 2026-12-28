@@ -32,13 +32,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                           _______, _______, _______, _______, _______,    _______, _______, _______, _______, _______
     ),
 
-    /* RAISE (hold right thumb): arrows on HJKL, navigation, media, Mac edit keys. N = next song, P = previous song. */
+    /* RAISE (hold right thumb): Vim-style movement and editing on a Mac.
+     * Movement: H J K L arrows, W/B = next/back word, 0/4($) = line start/end, 1/G = top/bottom.
+     * Hold the Shift thumb too and the same keys SELECT instead of move (like Vim's visual mode).
+     * Editing: Y = copy (yank), D = cut (delete), P = paste (put), U = undo (Shift+U = redo).
+     * R = reload (Shift+R = hard reload). Esc = Caps Lock. N/M = next/previous song.
+     * , / . = page down/up. Z X C V stay as Mac undo/cut/copy/paste. Top-left = reset for flashing. */
     [RAISE] = LAYOUT(
-        QK_BOOT, _______,    _______,    _______,    _______,    _______,                       KC_MPRV, KC_MPLY, KC_MNXT, KC_VOLD, KC_VOLU, KC_MUTE,
-        _______, _______,    _______,    _______,    _______,    _______,                       KC_HOME, KC_PGDN, KC_PGUP, KC_END,  KC_MPRV, KC_BSPC,
-        _______, _______,    _______,    _______,    _______,    KC_CAPS,                       KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX, KC_DEL,
-        _______, LGUI(KC_Z), LGUI(KC_X), LGUI(KC_C), LGUI(KC_V), LSG(KC_Z), _______,   _______, KC_MNXT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                             _______,    _______,    _______,    _______,    _______,   _______, _______, _______, _______, _______
+        QK_BOOT, LGUI(KC_UP), _______,    _______,    LGUI(KC_RGHT), _______,                            KC_MPRV,    KC_MPLY,    KC_MNXT, _______, LGUI(KC_LEFT), _______,
+        _______, _______,     LALT(KC_RGHT), _______, LGUI(KC_R),    _______,                            LGUI(KC_C), LGUI(KC_Z), _______, _______, LGUI(KC_V),    KC_BSPC,
+        KC_CAPS, _______,     _______,    LGUI(KC_X), _______,       LGUI(KC_DOWN),                      KC_LEFT,    KC_DOWN,    KC_UP,   KC_RGHT, XXXXXXX,       KC_DEL,
+        _______, LGUI(KC_Z),  LGUI(KC_X), LGUI(KC_C), LGUI(KC_V),    LALT(KC_LEFT), _______,    _______, KC_MNXT,    KC_MPRV,    KC_PGDN, KC_PGUP, XXXXXXX,       _______,
+                              _______,    _______,    _______,       _______,    _______,       _______, _______,    _______,    _______, _______
     ),
 };
 
@@ -97,16 +102,16 @@ static void render_hints(void) {
         case RAISE:
             draw_big_letter(2);
             oled_write_ln_P(PSTR("HJKL"), false);
-            oled_write_ln_P(PSTR("arrow"), false);
-            oled_write_ln_P(PSTR(""), false);
-            oled_write_ln_P(PSTR("ZXCV"), false);
-            oled_write_ln_P(PSTR("undo"), false);
-            oled_write_ln_P(PSTR("cut"), false);
-            oled_write_ln_P(PSTR("copy"), false);
-            oled_write_ln_P(PSTR("paste"), false);
-            oled_write_ln_P(PSTR(""), false);
-            oled_write_ln_P(PSTR("G Cap"), false);
-            oled_write_ln_P(PSTR("TL=Rs"), false);
+            oled_write_ln_P(PSTR("W/B"), false);
+            oled_write_ln_P(PSTR(" word"), false);
+            oled_write_ln_P(PSTR("0/4"), false);
+            oled_write_ln_P(PSTR(" line"), false);
+            oled_write_ln_P(PSTR("1/G"), false);
+            oled_write_ln_P(PSTR(" t/b"), false);
+            oled_write_ln_P(PSTR("Y D P"), false);
+            oled_write_ln_P(PSTR("U R"), false);
+            oled_write_ln_P(PSTR("Shift"), false);
+            oled_write_ln_P(PSTR(" =sel"), false);
             break;
         default:
             draw_big_letter(0);
@@ -119,7 +124,7 @@ static void render_hints(void) {
             oled_write_ln_P(PSTR(" nav"), false);
             oled_write_ln_P(PSTR(""), false);
             oled_write_ln_P(PSTR("Caps"), false);
-            oled_write_ln_P(PSTR(" R+G"), false);
+            oled_write_ln_P(PSTR("R+Esc"), false);
             oled_write_ln_P(PSTR(""), false);
             break;
     }
@@ -128,11 +133,11 @@ static void render_hints(void) {
     oled_write_P(caps ? PSTR("CAPS ") : PSTR("     "), caps);
 }
 
-void keyboard_post_init_user(void) {
-    // sofle.c only turns the left screen upright; turn the right one too
-    if (!is_keyboard_master()) {
-        oled_init(OLED_ROTATION_270);
-    }
+/* Turn the right screen upright too. sofle.c only rotates the left (main) screen, and
+ * re-initialising the screen later scrambled the rows, so set it once at start-up here.
+ * oled_init_user gets the value sofle.c picked and can change it. */
+oled_rotation_t oled_init_user(oled_rotation_t rotation) {
+    return OLED_ROTATION_270;
 }
 
 /* Left screen: our own status, matching our layer names.
@@ -169,3 +174,4 @@ bool oled_task_user(void) {
     return false;
 }
 #endif
+
