@@ -58,79 +58,35 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
 };
 
 #ifdef OLED_ENABLE
-/* Right screen: turned upright like the left one (32 px wide, 5 characters per line).
- * A big layer letter at the top, then the most useful keys on that layer. */
-static const uint8_t big_glyphs[3][7] = {
-    // 5x7 bitmaps, one byte per row, bit 4 = leftmost pixel
-    {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E}, // B
-    {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F}, // L
-    {0x1E, 0x11, 0x11, 0x1E, 0x14, 0x12, 0x11}, // R
-};
+/* Right screen: upright like the left one (5 characters per line, 16 lines).
+ * Layer name at the top, then the most useful keys on that layer, CAPS bar at the bottom. */
+static const char *const hints_base[]  = {"BASE", "", "Cmd+", "C/V", "", "Lower", " sym", "Raise", " nav", "", "Caps", "R+Esc"};
+static const char *const hints_lower[] = {"LOWER", "", "Top:", "F1-12", "", "Row 3", "!@#$%", "^&*()", "", "Row 4", "=-+{}", "[]_:\\"};
+static const char *const hints_raise[] = {"RAISE", "", "HJKL", "W/B", " word", "0/4", " line", "1/G", " t/b", "Y D P", "U R", "Shift", " =sel"};
 
-static void draw_big_letter(uint8_t glyph) {
-    // Each font pixel becomes a 4x4 block: 20 x 28 px, centred in the 32 px width
-    for (uint8_t row = 0; row < 7; row++) {
-        for (uint8_t col = 0; col < 5; col++) {
-            bool on = big_glyphs[glyph][row] & (0x10 >> col);
-            for (uint8_t dy = 0; dy < 4; dy++) {
-                for (uint8_t dx = 0; dx < 4; dx++) {
-                    oled_write_pixel(6 + col * 4 + dx, 2 + row * 4 + dy, on);
-                }
-            }
-        }
+static void write_lines(const char *const *lines, uint8_t count) {
+    oled_set_cursor(0, 0);
+    for (uint8_t i = 0; i < 15; i++) {
+        // Blank lines after the hints wipe anything a longer layer left behind
+        oled_write_ln(i < count ? lines[i] : "", false);
     }
 }
 
 static void render_hints(void) {
-    // Text starts below the big letter (4 text rows = 32 px)
-    oled_set_cursor(0, 4);
     switch (get_highest_layer(layer_state)) {
         case LOWER:
-            draw_big_letter(1);
-            oled_write_ln_P(PSTR("Top:"), false);
-            oled_write_ln_P(PSTR("F1-12"), false);
-            oled_write_ln_P(PSTR(""), false);
-            oled_write_ln_P(PSTR("Row 3"), false);
-            oled_write_ln_P(PSTR("!@#$%"), false);
-            oled_write_ln_P(PSTR("^&*()"), false);
-            oled_write_ln_P(PSTR(""), false);
-            oled_write_ln_P(PSTR("Row 4"), false);
-            oled_write_ln_P(PSTR("=-+{}"), false);
-            oled_write_ln_P(PSTR("[]_:\\"), false);
-            oled_write_ln_P(PSTR(""), false);
+            write_lines(hints_lower, ARRAY_SIZE(hints_lower));
             break;
         case RAISE:
-            draw_big_letter(2);
-            oled_write_ln_P(PSTR("HJKL"), false);
-            oled_write_ln_P(PSTR("W/B"), false);
-            oled_write_ln_P(PSTR(" word"), false);
-            oled_write_ln_P(PSTR("0/4"), false);
-            oled_write_ln_P(PSTR(" line"), false);
-            oled_write_ln_P(PSTR("1/G"), false);
-            oled_write_ln_P(PSTR(" t/b"), false);
-            oled_write_ln_P(PSTR("Y D P"), false);
-            oled_write_ln_P(PSTR("U R"), false);
-            oled_write_ln_P(PSTR("Shift"), false);
-            oled_write_ln_P(PSTR(" =sel"), false);
+            write_lines(hints_raise, ARRAY_SIZE(hints_raise));
             break;
         default:
-            draw_big_letter(0);
-            oled_write_ln_P(PSTR("Cmd+"), false);
-            oled_write_ln_P(PSTR("C/V"), false);
-            oled_write_ln_P(PSTR(""), false);
-            oled_write_ln_P(PSTR("Lower"), false);
-            oled_write_ln_P(PSTR(" sym"), false);
-            oled_write_ln_P(PSTR("Raise"), false);
-            oled_write_ln_P(PSTR(" nav"), false);
-            oled_write_ln_P(PSTR(""), false);
-            oled_write_ln_P(PSTR("Caps"), false);
-            oled_write_ln_P(PSTR("R+Esc"), false);
-            oled_write_ln_P(PSTR(""), false);
+            write_lines(hints_base, ARRAY_SIZE(hints_base));
             break;
     }
     oled_set_cursor(0, 15);
     bool caps = host_keyboard_led_state().caps_lock;
-    oled_write_P(caps ? PSTR("CAPS ") : PSTR("     "), caps);
+    oled_write(caps ? "CAPS " : "     ", caps);
 }
 
 /* Turn the right screen upright too. sofle.c only rotates the left (main) screen, and

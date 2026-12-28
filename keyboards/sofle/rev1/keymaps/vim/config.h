@@ -10,3 +10,6 @@
 // Send layer and Caps Lock state to the right half so its screen can show hints
 #define SPLIT_LAYER_STATE_ENABLE
 #define SPLIT_LED_STATE_ENABLE
+
+// Right screen sleeps and wakes together with the left one
+#define SPLIT_OLED_ENABLE
