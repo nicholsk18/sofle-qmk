@@ -13,3 +13,8 @@
 
 // Right screen sleeps and wakes together with the left one
 #define SPLIT_OLED_ENABLE
+
+// Esc key: tap = Esc, hold = Ctrl. PERMISSIVE_HOLD makes a quick Ctrl+C count as Ctrl+C
+// (press Esc, tap C, let go of Esc) instead of typing Esc then c.
+#define PERMISSIVE_HOLD
+

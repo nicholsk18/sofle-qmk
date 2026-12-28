@@ -11,14 +11,16 @@ enum layers {
 // XXXXXXX = blank, does nothing
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    /* BASE: plain QWERTY letters. Esc where Caps Lock usually is, Ctrl in the bottom-left corner.
+    /* BASE: plain QWERTY letters. Esc where Caps Lock usually is: tap = Esc, hold = Ctrl (for Ctrl+C, Ctrl+L...).
+     * Ctrl also in the bottom-left corner and on the right thumb as backups.
      * Left thumbs (outside in):  Alt, Cmd, Lower, Shift, Space
      * Right thumbs (inside out): Enter, Backspace, Raise, Ctrl, Alt
+     * Top-right = - (where a regular keyboard has it; Delete is Raise + quote).
      * Knob clicks: left = Mission Control (Ctrl+Up), right = play/pause. */
     [BASE] = LAYOUT(
-        KC_GRV,  KC_1, KC_2, KC_3, KC_4, KC_5,                          KC_6, KC_7, KC_8,    KC_9,   KC_0,    KC_DEL,
+        KC_GRV,  KC_1, KC_2, KC_3, KC_4, KC_5,                          KC_6, KC_7, KC_8,    KC_9,   KC_0,    KC_MINS,
         KC_TAB,  KC_Q, KC_W, KC_E, KC_R, KC_T,                          KC_Y, KC_U, KC_I,    KC_O,   KC_P,    KC_BSLS,
-        KC_ESC,  KC_A, KC_S, KC_D, KC_F, KC_G,                          KC_H, KC_J, KC_K,    KC_L,   KC_SCLN, KC_QUOT,
+        LCTL_T(KC_ESC), KC_A, KC_S, KC_D, KC_F, KC_G,                          KC_H, KC_J, KC_K,    KC_L,   KC_SCLN, KC_QUOT,
         KC_LCTL, KC_Z, KC_X, KC_C, KC_V, KC_B, C(KC_UP),       KC_MPLY, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_RSFT,
                  KC_LALT, KC_LGUI, MO(LOWER), KC_LSFT, KC_SPC,    KC_ENT, KC_BSPC, MO(RAISE), KC_RCTL, KC_RALT
     ),
